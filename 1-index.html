@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="leaflet.css">
+<title>Air Plan</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1d4a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg1:#0b1d4a;--bg2:#1d5fd6;--bg3:#0a0f2c;--acc:#5ec2ff;--acc2:#a6e1ff;--txt:#fff;--sub:rgba(255,255,255,.65);--glass:rgba(255,255,255,.12);--bd:rgba(255,255,255,.28);--btn:linear-gradient(135deg,#5ec2ff,#2f7bff);--btntxt:#04153a;--orb1:#3da9ff;--orb2:#7a5cff}
+body[data-theme=night]{--bg1:#05060a;--bg2:#1a1d29;--bg3:#000;--acc:#c7cdda;--acc2:#fff;--glass:rgba(255,255,255,.08);--bd:rgba(255,255,255,.18);--btn:linear-gradient(135deg,#eceff7,#9aa3b8);--btntxt:#0a0c12;--orb1:#444b66;--orb2:#222}
+body[data-theme=gold]{--bg1:#1a1203;--bg2:#6b4a0c;--bg3:#0c0802;--acc:#ffc94a;--acc2:#ffe49a;--glass:rgba(255,215,120,.1);--bd:rgba(255,210,110,.32);--btn:linear-gradient(135deg,#ffd76a,#e29a12);--btntxt:#2a1a00;--orb1:#ffb521;--orb2:#a85b00}
+body[data-theme=green]{--bg1:#04201a;--bg2:#0d7a5f;--bg3:#021410;--acc:#5df2c0;--acc2:#b4ffe6;--glass:rgba(255,255,255,.11);--bd:rgba(255,255,255,.26);--btn:linear-gradient(135deg,#5df2c0,#16a37f);--btntxt:#022a20;--orb1:#1de9b6;--orb2:#0097a7}
+body[data-theme=rose]{--bg1:#2a0a24;--bg2:#b02a74;--bg3:#16051a;--acc:#ff8fc8;--acc2:#ffd0e8;--glass:rgba(255,255,255,.12);--bd:rgba(255,255,255,.28);--btn:linear-gradient(135deg,#ff8fc8,#e0338f);--btntxt:#3a0623;--orb1:#ff5fae;--orb2:#8a4dff}
+body[data-theme=ember]{--bg1:#0a0807;--bg2:#2b1a10;--bg3:#050403;--acc:#f7931e;--acc2:#ffb454;--glass:rgba(255,255,255,.07);--bd:rgba(255,255,255,.2);--btn:linear-gradient(135deg,#ffa63a,#ee7d0c);--btntxt:#2a1300;--orb1:#d9631a;--orb2:#5b2a10;--r:30px}
+body[data-theme=forest]{--bg1:#16402f;--bg2:#2f7a55;--bg3:#0c2a1e;--acc:#8fe3ae;--acc2:#c4f5d6;--glass:rgba(255,255,255,.1);--bd:rgba(255,255,255,.25);--btn:linear-gradient(135deg,#8fe3ae,#4fb77f);--btntxt:#07291a;--orb1:#6fd69b;--orb2:#bfe9d0;--r:26px}
+body[data-theme=forest] #o1{opacity:.4}body[data-theme=forest] #o2{opacity:.3}
+body[data-theme=forest] .glass{will-change:auto;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;color:var(--txt);background:var(--bg3)}
+#bg{position:fixed;inset:0;background:radial-gradient(120% 80% at 80% 0%,var(--bg2),transparent 60%),linear-gradient(180deg,var(--bg1),var(--bg3));z-index:0}
+.orb{position:absolute;border-radius:50%;opacity:.5}
+#o1{width:420px;height:420px;background:radial-gradient(circle,var(--orb1),transparent 65%);top:-60px;left:-80px}
+#o2{width:380px;height:380px;background:radial-gradient(circle,var(--orb2),transparent 65%);bottom:80px;right:-90px}
+body[data-theme=ember] #o1{opacity:.35;top:30px;left:20px;width:200px;height:200px}
+body[data-theme=ember] #o2{opacity:.3}
+#bg svg{display:none}
+.screen{contain:layout paint;-webkit-overflow-scrolling:touch;position:fixed;inset:0;z-index:1;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 34px) 16px 0;overflow-y:auto;padding-bottom:120px}
+.screen.on{display:flex}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.07));border:1px solid var(--bd);border-radius:var(--r,24px);-webkit-box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+body[data-theme=ember] .glass{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.04)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:44px;height:44px}
+.brand b{font-size:22px;letter-spacing:.5px}
+.hi{font-size:13px;color:var(--sub);margin:6px 2px 0}
+h1{font-size:34px;line-height:1.15;margin:2px 2px 14px}
+h1 em{font-style:normal;color:var(--acc)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 10px;font-weight:700}
+.sec small{color:var(--acc);font-weight:600}
+.from{display:flex;align-items:center;gap:10px;padding:12px 16px;margin-bottom:6px;font-size:14px}
+.from b{color:var(--acc)}
+.dest{content-visibility:auto;contain-intrinsic-size:78px;display:flex;align-items:center;padding:12px 14px;margin-bottom:10px;gap:12px;cursor:pointer}
+.dest:active{transform:scale(.98)}
+.code{min-width:54px;height:54px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:1px;color:var(--acc2)}
+.dest .n{flex:1}.dest .n b{display:block;font-size:17px}.dest .n span{font-size:12px;color:var(--sub)}
+.dur{background:var(--btn);color:var(--btntxt);font-weight:800;border-radius:16px;padding:8px 12px;font-size:14px;white-space:nowrap}
+.custom{border-style:dashed}
+.hbar{position:fixed;z-index:6;bottom:7px;left:50%;transform:translateX(-50%);width:36%;height:5px;border-radius:3px;background:rgba(255,255,255,.88);box-shadow:0 0 8px rgba(255,255,255,.35);pointer-events:none}
+.nav{background:rgba(18,18,24,.92)!important;position:fixed;transform:translateZ(0);bottom:24px;left:14px;right:14px;z-index:5;display:flex;justify-content:space-around;padding:10px 6px;border-radius:30px}
+.nav button{background:none;border:0;color:var(--sub);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;border-radius:20px}
+.nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav button.on{color:var(--acc);background:rgba(255,255,255,.1)}
+.nav.hide{display:none}
+.btn{border:0;border-radius:22px;background:var(--btn);color:var(--btntxt);font:inherit;font-weight:800;font-size:17px;padding:15px 20px;width:100%}
+.btn.ghost{background:var(--glass);color:var(--txt);border:1px solid var(--bd)}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .box{width:100%;padding:20px 18px 24px;border-radius:32px 32px 0 0;background:linear-gradient(180deg,var(--bg1),var(--bg3));border:1px solid var(--bd)}
+.ticket{padding:16px;margin-bottom:14px}
+.trow{display:flex;justify-content:space-between;align-items:center}
+.big{font-size:34px;font-weight:800;letter-spacing:2px}
+.dash{flex:1;border-top:2px dashed var(--bd);margin:0 10px;position:relative}
+.dash:after{content:"\2708";position:absolute;left:50%;top:-13px;transform:translateX(-50%) rotate(-90deg);font-size:20px;color:var(--acc)}
+.lbl{font-size:11px;color:var(--sub)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{white-space:nowrap;flex:none;padding:9px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--bd);font-weight:700;font-size:14px}
+.chip.on{background:var(--btn);color:var(--btntxt)}
+#minv{width:100%;text-align:center;font-size:56px;font-weight:800;background:transparent;border:0;border-bottom:2px solid var(--bd);color:var(--txt);outline:0;padding:6px}
+.row2{display:flex;gap:10px}
+/* flight */
+#flight{padding:0;overflow:hidden}
+#map{position:absolute;inset:0;background:#0c1a33}
+#win{position:absolute;inset:0;display:none;overflow:hidden;background:linear-gradient(#02061a,#0e2a6b 55%,#25408a 62%)}
+#win .hz{position:absolute;left:0;right:0;top:58%;height:5px;background:linear-gradient(90deg,transparent,#ff7a00 20%,#ffb347 70%,transparent);}
+#win .city{position:absolute;left:0;right:0;top:60%;bottom:0;background:radial-gradient(ellipse at 40% 20%,rgba(255,200,110,.55),transparent 55%),radial-gradient(ellipse at 80% 60%,rgba(255,160,60,.35),transparent 50%),#07080f}
+#win .dot{position:absolute;border-radius:50%;background:#ffd36a;}
+#win .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+#win .wing{position:absolute;right:-5%;bottom:14%;left:auto;width:92%;height:34%;clip-path:none!important;background:none!important;overflow:visible;z-index:2}
+#win .cloud{position:absolute;background:rgba(255,255,255,.85);border-radius:50px;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(130vw)}to{transform:translateX(-60vw)}}
+#win .frame{position:absolute;inset:-4px;border:34px solid #0a0d14;border-radius:90px;box-shadow:inset 0 0 40px rgba(0,0,0,.6);pointer-events:none;z-index:3}
+#win .wing{position:absolute;bottom:14%;left:-10%;width:75%;height:22%;background:linear-gradient(100deg,#cfd6e0,#8b95a5);clip-path:polygon(0 40%,100% 0,100% 55%,0 100%);z-index:2}
+.fh,.fb,.seg{background:rgba(8,12,26,.55)!important}
+.fh{position:absolute;z-index:500;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 28px);padding:12px 16px}
+.fb{position:absolute;z-index:500;left:12px;right:12px;bottom:24px;padding:14px 16px}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--btn)}
+.seg{position:absolute;z-index:500;right:12px;top:calc(env(safe-area-inset-top,0px) + 112px);display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:22px}
+.seg button{border:0;background:none;color:var(--txt);font:inherit;font-size:12px;font-weight:700;padding:9px 12px;border-radius:16px}
+.seg button.on{background:var(--btn);color:var(--btntxt)}
+.leaflet-container{font-family:inherit}
+.leaflet-control-attribution{display:none}
+.city-l{color:#fff;font-weight:700;font-size:12px;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
+.pl{width:46px;height:46px}
+.pl svg{width:46px;height:46px;}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat .glass{padding:16px}.stat b{font-size:28px;display:block;color:var(--acc)}
+.tk{padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.th{display:flex;align-items:center;gap:14px;padding:14px;margin-bottom:10px}
+.sw{width:56px;height:56px;border-radius:18px;border:2px solid var(--bd)}
+.th.on{outline:2px solid var(--acc)}
+.land{text-align:center;justify-content:center}
+.land h2{margin:6px 0}
+.pop{position:fixed;left:20px;right:20px;top:46%;z-index:40;padding:14px;text-align:center;display:none}
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 70% at 50% 100%,#3a2a3a,transparent 60%),linear-gradient(#02061a,#0e2a6b 70%,#25408a);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s;direction:ltr;overflow:hidden}
+#intro.out{opacity:0;pointer-events:none}
+#intro .hz{position:absolute;left:0;right:0;bottom:30%;height:4px;background:linear-gradient(90deg,transparent,#ff7a00 20%,#ffb347 70%,transparent);}
+#intro .lg{width:96px;height:96px;opacity:0;animation:pop 1s .2s forwards}
+#intro .lg svg{width:96px;height:96px}
+#intro h2{margin:22px 24px 0;font-size:30px;line-height:1.25;text-align:center;font-weight:800;opacity:0;animation:rise 1s .9s forwards}
+#intro h2 em{font-style:normal;color:#ffb347}
+#intro .fly{position:absolute;width:70px;height:70px;left:-90px;bottom:34%;animation:fly 2.4s .2s ease-in forwards;}
+#intro .fly:before{content:"";position:absolute;right:62px;top:33px;width:200px;height:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8));border-radius:2px}
+#intro .fly svg{width:70px;height:70px;transform:rotate(90deg)}
+@keyframes fly{0%{transform:translate(0,0) rotate(0)}70%{transform:translate(70vw,-8vh) rotate(-6deg)}100%{transform:translate(130vw,-30vh) rotate(-16deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body data-theme="glass">
+<div id="bg"><div class="orb" id="o1"></div><div class="orb" id="o2"></div>
+<svg viewBox="0 0 400 800" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-width=".6"><path d="M-20 600 C100 520 200 640 420 480"/><path d="M-20 650 C120 570 220 690 420 530"/><path d="M-20 700 C140 620 240 740 420 580"/><circle cx="330" cy="140" r="90"/><circle cx="330" cy="140" r="130"/></g></svg></div>
+
+<div id="intro"><div class="hz"></div><div class="fly"><svg viewBox="0 0 64 64"><path d="M32 4c2 0 3 2 3 5v16l23 14v6L35 38v12l7 5v5l-10-3-10 3v-5l7-5V38L6 45v-6l23-14V9c0-3 1-5 3-5z" fill="#fff"/></svg></div><div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="cih"><rect width="64" height="64" rx="16"/></clipPath><linearGradient id="sih" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030820"/><stop offset=".6" stop-color="#16327e"/><stop offset="1" stop-color="#3a5aa8"/></linearGradient><linearGradient id="hih" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a00" stop-opacity="0"/><stop offset=".25" stop-color="#ff8a1a"/><stop offset=".7" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></linearGradient><linearGradient id="gih" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2433"/><stop offset="1" stop-color="#05060c"/></linearGradient><filter id="bih"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g clip-path="url(#cih)"><rect width="64" height="64" fill="url(#sih)"/><circle cx="55.3" cy="28.2" r="0.33" fill="#fff" opacity="0.55"/><circle cx="57.2" cy="21.7" r="0.46" fill="#fff" opacity="0.86"/><circle cx="7.6" cy="14.1" r="0.65" fill="#fff" opacity="0.54"/><rect y="39" width="64" height="25" fill="url(#gih)"/><rect x="0" y="36.5" width="64" height="5" fill="url(#hih)" opacity=".9"/><rect x="2" y="38.2" width="60" height="1.6" rx=".8" fill="url(#hih)"/><circle cx="4.7" cy="50.6" r="0.71" fill="#ff9a3c" opacity="0.97"/><circle cx="45.9" cy="48.0" r="0.75" fill="#fff2b0" opacity="0.76"/><circle cx="8.3" cy="45.8" r="0.40" fill="#ffd36a" opacity="0.73"/><circle cx="39.5" cy="52.1" r="0.81" fill="#ffb347" opacity="0.64"/><circle cx="56.8" cy="49.8" r="0.73" fill="#ff9a3c" opacity="0.99"/><circle cx="20.6" cy="54.9" r="0.44" fill="#fff2b0" opacity="0.81"/><circle cx="30.6" cy="59.7" r="0.58" fill="#ffb347" opacity="0.61"/><circle cx="3.4" cy="49.9" r="0.45" fill="#bfe0ff" opacity="0.63"/><circle cx="25.8" cy="44.9" r="0.33" fill="#bfe0ff" opacity="0.66"/><circle cx="28.7" cy="61.7" r="0.52" fill="#ffd36a" opacity="0.71"/><circle cx="30.5" cy="56.7" r="0.80" fill="#ffb347" opacity="0.92"/><circle cx="56.6" cy="55.8" r="0.56" fill="#bfe0ff" opacity="0.97"/><circle cx="50.7" cy="56.8" r="0.89" fill="#bfe0ff" opacity="0.69"/><circle cx="18.4" cy="61.8" r="0.50" fill="#ffd36a" opacity="0.77"/><circle cx="17.4" cy="46.0" r="0.36" fill="#ffb347" opacity="0.71"/><circle cx="20.0" cy="42.8" r="0.26" fill="#ffb347" opacity="0.84"/><circle cx="61.0" cy="42.9" r="0.23" fill="#ffb347" opacity="0.93"/><circle cx="43.3" cy="45.3" r="0.42" fill="#fff2b0" opacity="0.87"/><circle cx="26.6" cy="58.4" r="1.01" fill="#ff9a3c" opacity="0.91"/><circle cx="59.1" cy="58.1" r="0.53" fill="#ffb347" opacity="0.93"/><circle cx="15.7" cy="45.7" r="0.43" fill="#bfe0ff" opacity="0.66"/><circle cx="17.5" cy="48.2" r="0.47" fill="#fff2b0" opacity="0.78"/><circle cx="32.6" cy="50.8" r="0.34" fill="#ffb347" opacity="0.63"/><circle cx="19.7" cy="59.7" r="1.00" fill="#ffb347" opacity="0.87"/><path d="M3 62 C18 52 22 50 40 44" stroke="#ffb347" stroke-width=".9" fill="none" opacity=".85"/><path d="M19 12 L24.5 10 L33 28.5 L63 33 L63 40.5 L45 37 L31 34 Z" fill="#070a16" stroke="#7fa0ff" stroke-opacity=".55" stroke-width=".6"/></g><rect width="64" height="64" rx="16" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/></svg></div><h2>Let's start the takeoff,<br><em>Hossam</em></h2></div>
+<!-- HOME -->
+<div class="screen on" id="home">
+ <div class="top">
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="ch"><rect width="64" height="64" rx="16"/></clipPath><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030820"/><stop offset=".6" stop-color="#16327e"/><stop offset="1" stop-color="#3a5aa8"/></linearGradient><linearGradient id="hh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a00" stop-opacity="0"/><stop offset=".25" stop-color="#ff8a1a"/><stop offset=".7" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></linearGradient><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2433"/><stop offset="1" stop-color="#05060c"/></linearGradient><filter id="bh"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g clip-path="url(#ch)"><rect width="64" height="64" fill="url(#sh)"/><circle cx="55.3" cy="28.2" r="0.33" fill="#fff" opacity="0.55"/><circle cx="57.2" cy="21.7" r="0.46" fill="#fff" opacity="0.86"/><circle cx="7.6" cy="14.1" r="0.65" fill="#fff" opacity="0.54"/><rect y="39" width="64" height="25" fill="url(#gh)"/><rect x="0" y="36.5" width="64" height="5" fill="url(#hh)" opacity=".9"/><rect x="2" y="38.2" width="60" height="1.6" rx=".8" fill="url(#hh)"/><circle cx="4.7" cy="50.6" r="0.71" fill="#ff9a3c" opacity="0.97"/><circle cx="45.9" cy="48.0" r="0.75" fill="#fff2b0" opacity="0.76"/><circle cx="8.3" cy="45.8" r="0.40" fill="#ffd36a" opacity="0.73"/><circle cx="39.5" cy="52.1" r="0.81" fill="#ffb347" opacity="0.64"/><circle cx="56.8" cy="49.8" r="0.73" fill="#ff9a3c" opacity="0.99"/><circle cx="20.6" cy="54.9" r="0.44" fill="#fff2b0" opacity="0.81"/><circle cx="30.6" cy="59.7" r="0.58" fill="#ffb347" opacity="0.61"/><circle cx="3.4" cy="49.9" r="0.45" fill="#bfe0ff" opacity="0.63"/><circle cx="25.8" cy="44.9" r="0.33" fill="#bfe0ff" opacity="0.66"/><circle cx="28.7" cy="61.7" r="0.52" fill="#ffd36a" opacity="0.71"/><circle cx="30.5" cy="56.7" r="0.80" fill="#ffb347" opacity="0.92"/><circle cx="56.6" cy="55.8" r="0.56" fill="#bfe0ff" opacity="0.97"/><circle cx="50.7" cy="56.8" r="0.89" fill="#bfe0ff" opacity="0.69"/><circle cx="18.4" cy="61.8" r="0.50" fill="#ffd36a" opacity="0.77"/><circle cx="17.4" cy="46.0" r="0.36" fill="#ffb347" opacity="0.71"/><circle cx="20.0" cy="42.8" r="0.26" fill="#ffb347" opacity="0.84"/><circle cx="61.0" cy="42.9" r="0.23" fill="#ffb347" opacity="0.93"/><circle cx="43.3" cy="45.3" r="0.42" fill="#fff2b0" opacity="0.87"/><circle cx="26.6" cy="58.4" r="1.01" fill="#ff9a3c" opacity="0.91"/><circle cx="59.1" cy="58.1" r="0.53" fill="#ffb347" opacity="0.93"/><circle cx="15.7" cy="45.7" r="0.43" fill="#bfe0ff" opacity="0.66"/><circle cx="17.5" cy="48.2" r="0.47" fill="#fff2b0" opacity="0.78"/><circle cx="32.6" cy="50.8" r="0.34" fill="#ffb347" opacity="0.63"/><circle cx="19.7" cy="59.7" r="1.00" fill="#ffb347" opacity="0.87"/><path d="M3 62 C18 52 22 50 40 44" stroke="#ffb347" stroke-width=".9" fill="none" opacity=".85"/><path d="M19 12 L24.5 10 L33 28.5 L63 33 L63 40.5 L45 37 L31 34 Z" fill="#070a16" stroke="#7fa0ff" stroke-opacity=".55" stroke-width=".6"/></g><rect width="64" height="64" rx="16" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/></svg><b>Air Plan</b></div>
+  <div class="chip" id="streakTop"></div>
+ </div>
+ <div class="hi" id="hi">أهلاً حسام</div>
+ <h1>ذاكر كويس.<br><em>اطلع رحلة!</em></h1>
+ <div class="glass from"><span class="lbl">من</span><b>القاهرة (CAI)</b><span style="flex:1"></span><span class="lbl">اختار وجهتك على حسب وقت المذاكرة</span></div>
+ <div class="sec"><span>الوجهات</span><small>المدة ثابتة لكل رحلة</small></div>
+ <input id="q" placeholder="ابحث عن مدينة أو دولة" style="width:100%;padding:13px 16px;border-radius:20px;border:1px solid var(--bd);background:var(--glass);color:var(--txt);font:inherit;font-size:15px;margin-bottom:8px;outline:0"><div class="chips" id="regs" style="flex-wrap:nowrap;overflow-x:auto"></div><div id="dests"></div>
+ <div class="glass dest custom" id="customBtn"><div class="code">+</div><div class="n"><b>مدة مخصصة</b><span>اكتب الدقايق اللي إنت عايزها</span></div><div class="dur">؟ د</div></div>
+</div>
+
+<!-- STATS -->
+<div class="screen" id="stats">
+ <div class="top"><div class="brand"><b>إحصائيات</b></div></div>
+ <div class="stat" id="statGrid"></div>
+ <div class="sec"><span>تذاكرك</span></div><div id="tickets"></div>
+</div>
+
+<!-- THEMES -->
+<div class="screen" id="themes">
+ <div class="top"><div class="brand"><b>الثيمات</b></div></div>
+ <div id="themeList"></div>
+ <div class="sec"><span>الإعدادات</span></div>
+ <div class="glass th" id="lockRow" style="cursor:pointer"><div class="n" style="flex:1"><b>قفل الشاشة (تثبيت التطبيق)</b><br><span class="lbl">يمنع فتح أي تطبيق آخر أثناء الرحلة</span></div><div class="chip" id="lockChip">شغال</div></div>
+ <div class="glass th" id="mapRow" style="cursor:pointer"><div class="n" style="flex:1"><b>شكل الخريطة الافتراضي</b><br><span class="lbl">قمر صناعي أو خريطة عادية</span></div><div class="chip" id="mapChip">قمر صناعي</div></div>
+</div>
+
+<!-- FLIGHT -->
+<div class="screen" id="flight">
+ <div id="map"></div>
+ <div id="win"><div class="hz"></div><div class="city"></div><svg class="wing" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M24 80 L70 80 L400 135 L400 200 L250 170 L40 105Z" fill="#0b0f1f"/><path d="M24 80 L70 80 L400 135" fill="none" stroke="#7fa0ff" stroke-opacity=".6" stroke-width="2"/><path d="M24 80 L8 -30 L42 -36 L70 80Z" fill="#0b0f1f" stroke="#7fa0ff" stroke-opacity=".5" stroke-width="2"/></svg><div class="frame"></div></div>
+ <div class="glass fh"><div class="trow"><div><div class="lbl">رحلتك</div><b id="fRoute" style="font-size:20px"></b></div><div style="text-align:left"><div class="lbl">باقي</div><b id="fLeft" style="font-size:26px;color:var(--acc)">00:00</b></div></div></div>
+ <div class="glass seg"><button data-v="sat">قمر صناعي</button><button data-v="map">خريطة</button><button data-v="win">شباك</button></div>
+ <div class="glass fb"><div class="trow"><span id="fOver" style="font-weight:700"></span><span class="lbl" id="fPct"></span></div><div class="bar"><i id="fBar"></i></div><div class="trow"><span class="lbl">التطبيق مقفول لحد ما تهبط</span><span class="lbl" id="fLock"></span></div><button class="btn ghost" id="abort" style="margin-top:10px;padding:10px;font-size:14px">هبوط اضطراري (بدون تذكرة)</button></div>
+</div>
+
+<!-- LANDED -->
+<div class="screen" id="landed">
+ <div class="top"><div class="brand"><b>هبطت بالسلامة</b></div></div>
+ <div class="glass ticket" id="landTicket"></div>
+ <div class="glass ticket land"><div class="lbl">سلسلة أيامك</div><div class="big" id="lStreak">1</div><div class="lbl">يوم ورا بعض</div></div>
+ <button class="btn" id="again">رحلة جديدة</button>
+</div>
+
+<div class="nav glass" id="nav">
+ <button data-s="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>الرئيسية</button>
+ <button data-s="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>إحصائيات</button>
+ <button data-s="themes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>ثيمات</button>
+</div>
+
+<div class="sheet" id="sheet"><div class="box">
+ <div class="ticket glass"><div class="trow"><div><div class="big">CAI</div><div class="lbl">القاهرة</div></div><div class="dash"></div><div style="text-align:left"><div class="big" id="sCode"></div><div class="lbl" id="sCity"></div></div></div>
+ <div class="trow" style="margin-top:12px"><div><div class="lbl">المدة</div><b id="sDur" style="font-size:20px"></b></div><div><div class="lbl">بتعدي على</div><b id="sVia" style="font-size:13px"></b></div></div></div>
+ <button class="btn" id="takeoff">إقلاع</button><button class="btn ghost" id="cancelS" style="margin-top:8px">رجوع</button>
+</div></div>
+
+<div class="sheet" id="csheet"><div class="box">
+ <div class="lbl" style="text-align:center">اكتب المدة بالدقايق</div>
+ <input id="minv" type="number" inputmode="numeric" value="50" min="1" max="600">
+ <div class="chips" id="qchips" style="justify-content:center"></div>
+ <div class="lbl">الوجهة</div><div class="chips" id="cdest"></div>
+ <button class="btn" id="cgo">تأكيد</button><button class="btn ghost" id="cancelC" style="margin-top:8px">رجوع</button>
+</div></div>
+<div class="glass pop" id="pop"></div>
+<div class="hbar"></div>
+
+<script src="leaflet.js"></script>
+<script>
+var CITIES={CAI:["القاهرة",30.04,31.24],TBK:["تبوك",28.38,36.57],RUH:["الرياض",24.71,46.68],DOH:["الدوحة",25.29,51.53],DXB:["دبي",25.2,55.27],AMM:["عمّان",31.95,35.93],DAM:["دمشق",33.51,36.29],ANK:["أنقرة",39.93,32.86],IST:["إسطنبول",41.01,28.98],ATH:["أثينا",37.98,23.73],ROM:["روما",41.9,12.5],ZRH:["زيورخ",47.37,8.54],PAR:["باريس",48.86,2.35],LON:["لندن",51.51,-0.13],REK:["ريكيافيك",64.15,-21.94],NYC:["نيويورك",40.71,-74.0],JED:["جدة",21.54,39.17],MCT:["مسقط",23.59,58.41],MIL:["ميلانو",45.46,9.19],LUX:["الأقصر",25.69,32.64],BRU:["بروكسل",50.85,4.35],HLC:["هالفاكس",44.65,-63.57]};
+var DESTS=[
+{c:"RUH",cn:"الرياض",co:"السعودية",m:30,via:["CAI","TBK","RUH"]},
+{c:"DXB",cn:"دبي",co:"الإمارات",m:45,via:["CAI","TBK","RUH","DOH","DXB"]},
+{c:"IST",cn:"إسطنبول",co:"تركيا",m:75,via:["CAI","AMM","DAM","ANK","IST"]},
+{c:"LON",cn:"لندن",co:"بريطانيا",m:90,via:["CAI","ATH","ROM","ZRH","LON"]},
+{c:"PAR",cn:"باريس",co:"فرنسا",m:120,via:["CAI","ATH","ROM","MIL","PAR"]},
+{c:"NYC",cn:"نيويورك",co:"أمريكا",m:180,via:["CAI","ROM","PAR","LON","REK","NYC"]}];
+var EXTRA=[
+["KWI","الكويت","الكويت",29.23,47.97,"g"],["BAH","المنامة","البحرين",26.27,50.63,"g"],["AUH","أبوظبي","الإمارات",24.45,54.38,"g"],["MCT","مسقط","عُمان",23.59,58.41,"g"],["JED","جدة","السعودية",21.54,39.17,"g"],["DOH","الدوحة","قطر",25.29,51.53,"g"],
+["AMM","عمّان","الأردن",31.95,35.93,"m"],["BEY","بيروت","لبنان",33.89,35.5,"m"],["ANK","أنقرة","تركيا",39.93,32.86,"m"],["ATH","أثينا","اليونان",37.98,23.73,"e"],["ROM","روما","إيطاليا",41.9,12.5,"e"],["MAD","مدريد","إسبانيا",40.42,-3.7,"e"],["BCN","برشلونة","إسبانيا",41.39,2.17,"e"],["VIE","فيينا","النمسا",48.21,16.37,"e"],["ZRH","زيورخ","سويسرا",47.37,8.54,"e"],["FRA","فرانكفورت","ألمانيا",50.11,8.68,"e"],["AMS","أمستردام","هولندا",52.37,4.9,"e"],["MOW","موسكو","روسيا",55.76,37.62,"e"],
+["DEL","نيودلهي","الهند",28.61,77.21,"a"],["BOM","مومباي","الهند",19.08,72.88,"a"],["KHI","كراتشي","باكستان",24.86,67.0,"a"],["BKK","بانكوك","تايلاند",13.76,100.5,"a"],["KUL","كوالالمبور","ماليزيا",3.14,101.69,"a"],["SIN","سنغافورة","سنغافورة",1.35,103.82,"a"],["HKG","هونغ كونغ","الصين",22.32,114.17,"a"],["TYO","طوكيو","اليابان",35.68,139.69,"a"],
+["CMN","الدار البيضاء","المغرب",33.57,-7.59,"f"],["ADD","أديس أبابا","إثيوبيا",9.03,38.75,"f"],["NBO","نيروبي","كينيا",-1.29,36.82,"f"],["LOS","لاجوس","نيجيريا",6.52,3.38,"f"],["JNB","جوهانسبرج","جنوب أفريقيا",-26.2,28.05,"f"],
+["YYZ","تورونتو","كندا",43.65,-79.38,"c"],["MIA","ميامي","أمريكا",25.76,-80.19,"c"],["LAX","لوس أنجلوس","أمريكا",34.05,-118.24,"c"],["GRU","ساو باولو","البرازيل",-23.55,-46.63,"c"],
+["LXR","الأقصر","مصر",25.69,32.64,"m"],["TLV","القدس","فلسطين",31.77,35.21,"m"],["BGW","بغداد","العراق",33.31,44.37,"m"],["THR","طهران","إيران",35.69,51.39,"m"],["BAK","باكو","أذربيجان",40.41,49.87,"m"],["TBS","تبليسي","جورجيا",41.72,44.79,"m"],["LCA","لارنكا","قبرص",34.92,33.62,"m"],["SLL","صلالة","عُمان",17.02,54.09,"g"],["SHJ","الشارقة","الإمارات",25.35,55.4,"g"],["DMM","الدمام","السعودية",26.43,50.1,"g"],["MED","المدينة المنورة","السعودية",24.47,39.61,"g"],
+["LIS","لشبونة","البرتغال",38.72,-9.14,"e"],["DUB","دبلن","أيرلندا",53.35,-6.26,"e"],["CPH","كوبنهاجن","الدنمارك",55.68,12.57,"e"],["STO","ستوكهولم","السويد",59.33,18.07,"e"],["OSL","أوسلو","النرويج",59.91,10.75,"e"],["HEL","هلسنكي","فنلندا",60.17,24.94,"e"],["WAW","وارسو","بولندا",52.23,21.01,"e"],["PRG","براغ","التشيك",50.08,14.44,"e"],["BUD","بودابست","المجر",47.5,19.04,"e"],["BEG","بلجراد","صربيا",44.82,20.46,"e"],["SOF","صوفيا","بلغاريا",42.7,23.32,"e"],["MUC","ميونخ","ألمانيا",48.14,11.58,"e"],["BRU","بروكسل","بلجيكا",50.85,4.35,"e"],["MIL","ميلانو","إيطاليا",45.46,9.19,"e"],["KBP","كييف","أوكرانيا",50.45,30.52,"e"],["REK","ريكيافيك","أيسلندا",64.15,-21.94,"e"],
+["DAC","دكا","بنجلاديش",23.81,90.41,"a"],["CMB","كولومبو","سريلانكا",6.93,79.86,"a"],["MLE","ماليه","المالديف",4.18,73.51,"a"],["CGK","جاكرتا","إندونيسيا",-6.21,106.85,"a"],["MNL","مانيلا","الفلبين",14.6,120.98,"a"],["SEL","سول","كوريا",37.57,126.98,"a"],["PEK","بكين","الصين",39.9,116.4,"a"],["SHA","شنغهاي","الصين",31.23,121.47,"a"],["TAS","طشقند","أوزبكستان",41.3,69.24,"a"],["ISB","إسلام آباد","باكستان",33.68,73.05,"a"],["SYD","سيدني","أستراليا",-33.87,151.21,"a"],
+["TUN","تونس","تونس",36.81,10.18,"f"],["ALG","الجزائر","الجزائر",36.75,3.06,"f"],["TIP","طرابلس","ليبيا",32.89,13.19,"f"],["KRT","الخرطوم","السودان",15.5,32.56,"f"],["DAR","دار السلام","تنزانيا",-6.79,39.21,"f"],["ACC","أكرا","غانا",5.6,-0.19,"f"],["DKR","داكار","السنغال",14.72,-17.47,"f"],["CPT","كيب تاون","جنوب أفريقيا",-33.92,18.42,"f"],["RAK","مراكش","المغرب",31.63,-8.0,"f"],["DJI","جيبوتي","جيبوتي",11.59,43.15,"f"],
+["BOS","بوسطن","أمريكا",42.36,-71.06,"c"],["WAS","واشنطن","أمريكا",38.91,-77.04,"c"],["CHI","شيكاغو","أمريكا",41.88,-87.63,"c"],["SFO","سان فرانسيسكو","أمريكا",37.77,-122.42,"c"],["YVR","فانكوفر","كندا",49.28,-123.12,"c"],["MEX","مكسيكو سيتي","المكسيك",19.43,-99.13,"c"],["BOG","بوجوتا","كولومبيا",4.71,-74.07,"c"],["EZE","بوينس آيرس","الأرجنتين",-34.6,-58.38,"c"]];
+EXTRA.forEach(function(x){CITIES[x[0]]=[x[1],x[3],x[4]]});
+var RCODE={RUH:"g",DXB:"g",IST:"m",LON:"e",PAR:"e",NYC:"c"};
+DESTS.forEach(function(d){d.r=RCODE[d.c]});
+EXTRA.forEach(function(x){DESTS.push({c:x[0],cn:x[1],co:x[2],r:x[5],m:0,via:null})});
+var HUBS=["AMM","DAM","ANK","TBK","RUH","DOH","ATH","ROM","MIL","ZRH","PAR","LON","REK","BEY","JED","MCT","DXB","KWI","MAD","VIE","FRA","AMS","DEL","BOM","KHI","ADD","NBO","LOS","CMN"];
+function hav(a,b){var R=6371,t=Math.PI/180,dl=(b[1]-a[1])*t,p1=a[0]*t,p2=b[0]*t;var x=Math.sin((p2-p1)/2)*Math.sin((p2-p1)/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(x))}
+DESTS.forEach(function(d){var A=[CITIES.CAI[1],CITIES.CAI[2]],B=[CITIES[d.c][1],CITIES[d.c][2]],L=hav(A,B);
+ if(!d.m)d.m=Math.max(20,Math.round(L/50/5)*5);
+ if(!d.via){var c=[];HUBS.forEach(function(h){if(h==d.c||!CITIES[h])return;var H=[CITIES[h][1],CITIES[h][2]],a=hav(A,H),b=hav(H,B);var t=a/(a+b);if(a+b<L*1.06&&t>.15&&t<.85)c.push({h:h,t:t})});
+  c.sort(function(x,y){return x.t-y.t});var pick=[],last=0;c.forEach(function(x){if(x.t-last>.18&&pick.length<4){pick.push(x.h);last=x.t}});d.via=["CAI"].concat(pick,[d.c])}});
+var seen={};DESTS=DESTS.filter(function(d){if(seen[d.c])return false;seen[d.c]=1;return true});DESTS.sort(function(a,b){return a.m-b.m});
+var REG=[["all","الكل"],["g","الخليج"],["m","الشام وتركيا"],["e","أوروبا"],["a","آسيا"],["f","أفريقيا"],["c","الأمريكتين"]],curReg="all";
+
+var THEMES=[["glass","زجاجي أزرق","#2f7bff"],["ember","إمبر (أسود وبرتقالي)","#f7931e"],["night","أسود","#2a2d3a"],["gold","ذهبي","#e29a12"],["forest","غابة (أخضر زجاجي)","#3f9b6b"],["green","أخضر","#16a37f"],["rose","وردي","#e0338f"]];
+var S=JSON.parse(localStorage.getItem("airplan")||"null")||{theme:"glass",lock:true,map:"sat",log:[],cur:null};
+function save(){localStorage.setItem("airplan",JSON.stringify(S))}
+var $=function(i){return document.getElementById(i)};
+var wl=null;var AN=window.Android||{lock:function(){try{var e=document.documentElement;if(e.requestFullscreen&&!document.fullscreenElement)e.requestFullscreen().catch(function(){})}catch(x){}},unlock:function(){try{if(document.fullscreenElement)document.exitFullscreen()}catch(x){}},keepOn:function(on){try{if(on&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}else if(wl){wl.release();wl=null}}catch(x){}}};
+function fmt(m){var h=Math.floor(m/60),r=m%60;return h?(r?h+" س "+r+" د":h+" س"):r+" د"}
+function nd(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
+function setTheme(t){S.theme=t;document.body.dataset.theme=t;save();renderThemes()}
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id==id)});
+ var navOn=(id=="home"||id=="stats"||id=="themes");$("nav").classList.toggle("hide",!navOn);
+ document.querySelectorAll(".nav button").forEach(function(b){b.classList.toggle("on",b.dataset.s==id)});
+ if(id=="stats")renderStats();if(id=="themes")renderThemes()}
+document.querySelectorAll(".nav button").forEach(function(b){b.onclick=function(){show(b.dataset.s)}});
+var qv="";var qt;function renderDests(){$("regs").innerHTML=REG.map(function(r){return '<div class="chip'+(r[0]==curReg?" on":"")+'" data-r="'+r[0]+'">'+r[1]+'</div>'}).join("");document.querySelectorAll("#regs .chip").forEach(function(e){e.onclick=function(){curReg=e.dataset.r;renderDests()}});$("dests").innerHTML=DESTS.map(function(d,i){return (curReg!="all"&&d.r!=curReg)||(qv&&(d.cn+d.co+d.c).toLowerCase().indexOf(qv)<0)?"": '<div class="glass dest" data-i="'+i+'"><div class="code">'+d.c+'</div><div class="n"><b>'+d.cn+'</b><span>'+d.co+' · '+(d.via.length-2)+' مدن في الطريق</span></div><div class="dur">'+fmt(d.m)+'</div></div>'}).join("");
+ document.querySelectorAll(".dest[data-i]").forEach(function(e){e.onclick=function(){openSheet(DESTS[e.dataset.i],DESTS[e.dataset.i].m)}})}
+var pend=null;
+function openSheet(d,m){pend={d:d,m:m};$("sCode").textContent=d.c;$("sCity").textContent=d.cn;$("sDur").textContent=fmt(m);$("sVia").textContent=d.via.slice(1,-1).map(function(c){return CITIES[c][0]}).join(" ، ")||"مباشر";$("sheet").classList.add("on")}
+$("cancelS").onclick=function(){$("sheet").classList.remove("on")};
+// custom
+var cd=DESTS[1];
+function renderC(){$("qchips").innerHTML=[25,45,60,90,120].map(function(m){return '<div class="chip" data-m="'+m+'">'+m+' د</div>'}).join("");
+ document.querySelectorAll("#qchips .chip").forEach(function(c){c.onclick=function(){$("minv").value=c.dataset.m;pickNear()}});
+ $("cdest").innerHTML=DESTS.map(function(d,i){return '<div class="chip'+(d===cd?" on":"")+'" data-i="'+i+'">'+d.cn+'</div>'}).join("");
+ document.querySelectorAll("#cdest .chip").forEach(function(c){c.onclick=function(){cd=DESTS[c.dataset.i];renderC()}})}
+function pickNear(){var m=+$("minv").value,b=DESTS[0];DESTS.forEach(function(d){if(Math.abs(d.m-m)<Math.abs(b.m-m))b=d});cd=b;renderC()}
+$("customBtn").onclick=function(){renderC();$("csheet").classList.add("on")};
+$("minv").oninput=pickNear;$("cancelC").onclick=function(){$("csheet").classList.remove("on")};
+$("cgo").onclick=function(){var m=Math.max(1,Math.min(600,+$("minv").value||0));$("csheet").classList.remove("on");openSheet(cd,m)};
+// themes / stats
+function renderThemes(){$("themeList").innerHTML=THEMES.map(function(t){return '<div class="glass th'+(S.theme==t[0]?" on":"")+'" data-t="'+t[0]+'"><div class="sw" style="background:'+t[2]+'"></div><b>'+t[1]+'</b></div>'}).join("");
+ document.querySelectorAll("[data-t]").forEach(function(e){e.onclick=function(){setTheme(e.dataset.t)}});
+ $("lockChip").textContent=S.lock?"شغال":"مقفول";$("mapChip").textContent=S.map=="sat"?"قمر صناعي":"خريطة"}
+$("lockRow").onclick=function(){S.lock=!S.lock;save();renderThemes()};
+$("mapRow").onclick=function(){S.map=S.map=="sat"?"map":"sat";save();renderThemes()};
+function dayKey(t){var d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}
+function streak(){var set={};S.log.forEach(function(l){set[dayKey(l.t)]=1});var n=0,d=new Date();if(!set[dayKey(d)])d.setDate(d.getDate()-1);while(set[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function renderStats(){var tot=0;S.log.forEach(function(l){tot+=l.m});var today=0;S.log.forEach(function(l){if(dayKey(l.t)==dayKey(Date.now()))today+=l.m});
+ $("statGrid").innerHTML=[["مجموع المذاكرة",fmt(tot)],["عدد الرحلات",nd(S.log.length)],["النهاردة",fmt(today)],["سلسلة الأيام",nd(streak())+" يوم"]].map(function(x){return '<div class="glass"><b>'+x[1]+'</b><span class="lbl">'+x[0]+'</span></div>'}).join("");
+ $("tickets").innerHTML=S.log.length?S.log.slice().reverse().slice(0,30).map(function(l){return '<div class="glass tk"><div><b>CAI → '+l.c+'</b><div class="lbl">'+new Date(l.t).toLocaleDateString("ar-EG")+'</div></div><div class="dur">'+fmt(l.m)+'</div></div>'}).join(""):'<div class="glass tk"><span class="lbl">لسه مفيش رحلات. أول رحلة هتظهر هنا.</span></div>'}
+function renderTopStreak(){var k=streak();$("streakTop").textContent=k?"سلسلة "+nd(k)+" يوم":"ابدأ سلسلتك"}
+// map
+var map,tl,lbl,base,planeM,line,pts=[],segLen=[],totLen=0,tick=null,view="sat";
+function bearing(a,b){var y=Math.sin((b[1]-a[1])*Math.PI/180)*Math.cos(b[0]*Math.PI/180),x=Math.cos(a[0]*Math.PI/180)*Math.sin(b[0]*Math.PI/180)-Math.sin(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.cos((b[1]-a[1])*Math.PI/180);return Math.atan2(y,x)*180/Math.PI}
+function dist(a,b){var dx=(b[1]-a[1])*Math.cos((a[0]+b[0])/2*Math.PI/180),dy=b[0]-a[0];return Math.sqrt(dx*dx+dy*dy)}
+var PLANE='<svg viewBox="0 0 64 64"><path d="M32 4c2 0 3 2 3 5v16l23 14v6L35 38v12l7 5v5l-10-3-10 3v-5l7-5V38L6 45v-6l23-14V9c0-3 1-5 3-5z" fill="#fff" stroke="#0b1d4a" stroke-width="1.5"/></svg>';
+function setBase(v){view=v;document.querySelectorAll(".seg button").forEach(function(b){b.classList.toggle("on",b.dataset.v==v)});
+ $("win").style.display=v=="win"?"block":"none";$("map").style.visibility=v=="win"?"hidden":"visible";if(!map)return;
+ if(base)map.removeLayer(base);if(lbl)map.removeLayer(lbl);
+ if(v=="sat"){base=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:10,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:1,detectRetina:false}).addTo(map);lbl=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:10,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:1,detectRetina:false}).addTo(map)}
+ else if(v=="map"){base=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:10,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:1,detectRetina:false}).addTo(map)}
+ if(v!="win")setTimeout(function(){map.invalidateSize()},50)}
+document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){setBase(b.dataset.v)}});
+function clouds(){var h="";for(var i=0;i<14;i++)h+='<div class="star" style="left:'+Math.random()*100+'%;top:'+Math.random()*55+'%"></div>';for(var i=0;i<30;i++)h+='<div class="dot" style="left:'+Math.random()*100+'%;top:'+(61+Math.random()*39)+'%;width:'+(1+Math.random()*2.5)+'px;height:'+(1+Math.random()*2.5)+'px;opacity:'+(.5+Math.random()*.5)+'"></div>';for(var i=0;i<0;i++){var w=120+Math.random()*180;h+='<div class="cloud" style="top:'+(66+Math.random()*28)+'%;width:'+w+'px;height:'+(w*.18)+'px;background:rgba(120,100,100,.35);animation-duration:'+(30+Math.random()*30)+'s;animation-delay:-'+(Math.random()*40)+'s"></div>'}
+ var el=$("win");el.querySelectorAll(".cloud,.star,.dot").forEach(function(c){c.remove()});el.insertAdjacentHTML("afterbegin",h)}
+function startFlight(f){S.cur=f;save();show("flight");AN.keepOn(true);if(S.lock){AN.lock();$("fLock").textContent="القفل شغال"}else $("fLock").textContent="";
+ var d=DESTS.filter(function(x){return x.c==f.c})[0];$("fRoute").textContent="CAI → "+f.c;
+ pts=d.via.map(function(c){return [CITIES[c][1],CITIES[c][2]]});var names=d.via;segLen=[];totLen=0;for(var i=1;i<pts.length;i++){var l=dist(pts[i-1],pts[i]);segLen.push(l);totLen+=l}
+ if(map){map.remove();map=null}
+ map=L.map("map",{zoomControl:false,attributionControl:false,zoomSnap:1,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,preferCanvas:true,inertia:false,dragging:false,touchZoom:false,doubleClickZoom:false,scrollWheelZoom:false,boxZoom:false,keyboard:false}).setView(pts[0],5);
+ L.polyline(pts,{color:"#ffb454",weight:3,dashArray:"4 8",opacity:.9}).addTo(map);
+ names.forEach(function(c){L.marker([CITIES[c][1],CITIES[c][2]],{icon:L.divIcon({className:"",html:'<div class="city-l">● '+CITIES[c][0]+'</div>',iconSize:[90,16],iconAnchor:[5,8]})}).addTo(map)});
+ planeM=L.marker(pts[0],{icon:L.divIcon({className:"",html:'<div class="pl">'+PLANE+'</div>',iconSize:[46,46],iconAnchor:[23,23]}),zIndexOffset:1000}).addTo(map);
+ base=lbl=null;setBase(S.map||"sat");clouds();
+ if(tick)clearInterval(tick);tick=setInterval(step,1000);step()}
+function posAt(p){var t=p*totLen,i=0;while(i<segLen.length-1&&t>segLen[i]){t-=segLen[i];i++}var f=Math.min(1,t/segLen[i]),a=pts[i],b=pts[i+1];return{ll:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],br:bearing(a,b),i:i}}
+var lastCity="";
+function step(){var f=S.cur;if(!f)return;var tot=f.m*60000,el=Date.now()-f.start,p=Math.min(1,el/tot);
+ var q=posAt(p);planeM.setLatLng(q.ll);var el0=planeM.getElement();if(el0){var pl=el0.querySelector(".pl");if(pl)pl.style.transform="rotate("+q.br+"deg)"}
+ if(view!="win"&&!document.hidden){map.panTo(q.ll,{animate:false,noMoveStart:true})}
+ var left=Math.max(0,tot-el),mm=Math.floor(left/60000),ss=Math.floor(left/1000)%60;$("fLeft").textContent=nd((mm<10?"0":"")+mm)+":"+nd((ss<10?"0":"")+ss);
+ $("fBar").style.width=(p*100)+"%";$("fPct").textContent=nd(Math.round(p*100))+"%";
+ var near="",nb=1e9;pts.forEach(function(pp,i){var dd=dist(q.ll,pp);if(dd<nb){nb=dd;near=DESTS.filter(function(x){return x.c==f.c})[0].via[i]}});$("fOver").textContent="فوق "+CITIES[near][0];
+ if(p>=1)land()}
+function endLock(){AN.unlock();AN.keepOn(false)}
+function land(){clearInterval(tick);var f=S.cur;S.cur=null;S.log.push({t:Date.now(),m:f.m,c:f.c});save();endLock();showLanded(f)}
+function showLanded(f){var d=CITIES[f.c];$("landTicket").innerHTML='<div class="trow"><div><div class="big">CAI</div><div class="lbl">القاهرة</div></div><div class="dash"></div><div style="text-align:left"><div class="big">'+f.c+'</div><div class="lbl">'+d[0]+'</div></div></div><div class="trow" style="margin-top:14px"><div><div class="lbl">المدة</div><b>'+fmt(f.m)+'</b></div><div><div class="lbl">التاريخ</div><b>'+new Date().toLocaleDateString("ar-EG")+'</b></div><div><div class="lbl">مقعد</div><b>'+nd(1+Math.floor(Math.random()*30))+"A"+'</b></div></div>';$("lStreak").textContent=nd(streak());show("landed")}
+$("again").onclick=function(){renderTopStreak();show("home")};
+$("takeoff").onclick=function(){$("sheet").classList.remove("on");startFlight({c:pend.d.c,m:pend.m,start:Date.now()})};
+var holdT=0;$("abort").onclick=function(){if(Date.now()-holdT<3000){clearInterval(tick);S.cur=null;save();endLock();renderTopStreak();show("home")}else{holdT=Date.now();var p=$("pop");p.textContent="دوس تاني خلال ٣ ثواني لو عايز تهبط اضطراري";p.style.display="block";setTimeout(function(){p.style.display="none"},3000)}};
+window.onBack=function(){return !!S.cur};
+$("q").oninput=function(){clearTimeout(qt);var v=this.value.trim().toLowerCase();qt=setTimeout(function(){qv=v;renderDests()},180)};
+// init
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+setTimeout(function(){$('intro').classList.add('out');setTimeout(function(){$('intro').remove()},800)},S.cur?300:2600);
+document.body.dataset.theme=S.theme;renderDests();renderTopStreak();
+var q=location.search.match(/demo=(\w+)/);
+if(S.cur&&Date.now()-S.cur.start<S.cur.m*60000){startFlight(S.cur)}else if(S.cur){var f=S.cur;S.cur=null;S.log.push({t:f.start+f.m*60000,m:f.m,c:f.c});save();renderTopStreak();showLanded(f)}
+</script>
+</body></html>
